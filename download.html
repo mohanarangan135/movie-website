@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ movie }} - Watch & Download</title>
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        body {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ url_for("static", filename="images/assa.jpg") }}') center/cover no-repeat fixed;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding: 25px;
+            animation: fadeIn 0.8s ease-out;
+            min-height: 100vh;
+        }
+
+        .poster {
+            width: 250px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px black;
+            animation: fadeIn 1s ease-out 0.2s both;
+            transition: transform 0.3s;
+        }
+        
+        .poster:hover {
+            transform: scale(1.05);
+        }
+
+        .video-box {
+            width: 55%;
+            margin: auto;
+            padding: 20px;
+            background: rgba(0,0,0,0.8);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 1s ease-out 0.4s both;
+        }
+
+        video {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 0 20px black;
+            transition: transform 0.3s;
+        }
+        
+        video:hover {
+            transform: scale(1.02);
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 12px;
+            padding: 12px 20px;
+            background: #818283ff;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 18px;
+            transition: all 0.3s;
+            animation: fadeIn 1s ease-out 0.6s both;
+        }
+
+        .download-btn:hover {
+            background: #e50914;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(229,9,20,0.4);
+        }
+
+        .download-btn::before {
+            content: '⬇️';
+            margin-right: 5px;
+        }
+
+        .share-box {
+            margin-top: 25px;
+            animation: fadeIn 1s ease-out 0.8s both;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .share-icon {
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            overflow: hidden;
+        }
+        
+        .share-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        
+        .share-icon:hover {
+            transform: scale(1.2);
+        }
+
+        .home {
+            display: block;
+            margin-top: 30px;
+            color: #e50914;
+            text-decoration: none;
+            font-size: 18px;
+            transition: all 0.3s;
+            animation: fadeIn 1s ease-out 1s both;
+        }
+        
+        .home:hover {
+            color: #fff;
+            transform: translateX(-10px);
+        }
+
+        /* COMMENT BOX — compact size */
+        #commentSection {
+            background: rgba(17,17,17,0.9);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 30px;
+            width: 50%;
+            margin-left: auto;
+            margin-right: auto;
+            backdrop-filter: blur(5px);
+        }
+
+        #commentInput {
+            width: 100%;
+            height: 50px;
+            padding: 8px;
+            border-radius: 6px;
+            background: #222;
+            color: white;
+            border: 1px solid #444;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>{{ movie }} - Watch Online</h1>
+
+<img src="{{ poster }}" class="poster">
+
+<div class="video-box">
+    <p style="color:#aaa; font-size:16px; margin-bottom:15px;">🎬 Watch {{ movie }} online in HD quality. Click play to start streaming or download below for offline viewing.</p>
+    <video controls poster="">
+        <source src="{{ video }}" type="video/mp4">
+    </video>
+
+    <h2>Download Options</h2>
+
+    <a class="download-btn" href="{{ video_links['480p'] }}" download>480p</a>
+    <a class="download-btn" href="{{ video_links['720p'] }}" download>720p</a>
+    <a class="download-btn" href="{{ video_links['1080p'] }}" download>1080p</a>
+
+    <h2>Share</h2>
+    <div class="share-box">
+        <div class="share-icon" style="background:#666; color:white; display:flex; align-items:center; justify-content:center; font-size:24px;" onclick="copyLink()" title="Share Link">
+            🔗
+        </div>
+
+        <a href="https://wa.me/?text=Watch+this+movie:+{{ request.url }}" target="_blank" class="share-icon" title="WhatsApp">
+            <img src="{{ url_for('static', filename='images/whatsapp icon.jpg') }}" alt="WhatsApp">
+        </a>
+
+        <a href="https://t.me/share/url?url={{ request.url }}&text=Watch this movie!" target="_blank" class="share-icon" title="Telegram">
+            <img src="{{ url_for('static', filename='images/telegram icon.jpg') }}" alt="Telegram">
+        </a>
+
+        <a href="https://twitter.com/intent/tweet?url={{ request.url }}&text=Watch this movie!" target="_blank" class="share-icon" title="X (Twitter)">
+            <img src="{{ url_for('static', filename='images/x icon.jpg') }}" alt="X">
+        </a>
+    </div>
+</div>
+
+<!-- COMMENT SECTION MOVED BELOW DOWNLOAD -->
+<h2 style="margin-top:40px;">💬 User Comments</h2>
+
+<div id="commentSection">
+    <textarea id="commentInput" placeholder="Write your comment..."></textarea>
+
+    <button onclick="addComment()" 
+        style="margin-top:10px; padding:10px 20px; background:#e50914; color:white; border:none; border-radius:5px; cursor:pointer;">
+        ➕ Add Comment
+    </button>
+
+    <ul id="commentList" style="margin-top:20px; list-style:none; padding:0;"></ul>
+</div>
+
+<script>
+    let movieName = "{{ movie }}"; 
+
+    document.addEventListener("DOMContentLoaded", loadComments);
+
+    function addComment() {
+        let commentBox = document.getElementById("commentInput");
+        let comment = commentBox.value.trim();
+
+        if (comment === "") {
+            alert("Please write a comment!");
+            return;
+        }
+
+        let comments = JSON.parse(localStorage.getItem("comments_" + movieName)) || [];
+        comments.push(comment);
+
+        localStorage.setItem("comments_" + movieName, JSON.stringify(comments));
+        commentBox.value = "";
+        loadComments();
+    }
+
+    function loadComments() {
+        let list = document.getElementById("commentList");
+        list.innerHTML = "";
+
+        let comments = JSON.parse(localStorage.getItem("comments_" + movieName)) || [];
+
+        comments.forEach((com, index) => {
+            let li = document.createElement("li");
+            li.style.marginBottom = "10px";
+            li.innerHTML = `
+                <div style="background:#222; padding:10px; border-radius:8px;">
+                    ${com}
+                    <button onclick="deleteComment(${index})"
+                            style="float:right; background:red; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">
+                        ✖
+                    </button>
+                </div>`;
+            list.appendChild(li);
+        });
+    }
+
+    function deleteComment(i) {
+        let comments = JSON.parse(localStorage.getItem("comments_" + movieName)) || [];
+        comments.splice(i, 1);
+        localStorage.setItem("comments_" + movieName, JSON.stringify(comments));
+        loadComments();
+    }
+
+    function copyLink() {
+        navigator.clipboard.writeText(window.location.href);
+        alert("Link copied!");
+    }
+</script>
+
+<a href="/" class="home">← Back to Home</a>
+
+</body>
+</html>

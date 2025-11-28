@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MMR CINEMA</title>
+
+<style>
+    .movie-row::-webkit-scrollbar { display: none; }
+    .movie-row { -ms-overflow-style: none; scrollbar-width: none; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #111; font-family: Arial; color: white; overflow-x: hidden; }
+    nav { position: absolute; top: 0; width: 100%; padding: 15px 25px; display: flex; align-items: center; z-index: 50; }
+    nav h1 { color: #e50914; cursor: pointer; font-size: 40px; font-weight: bold; text-shadow: 0 0 12px #000; white-space: nowrap; }
+    nav ul { display: flex; list-style: none; gap: 25px; margin-left: 20px; }
+    nav ul li { cursor: pointer; font-size: 20px; padding: 8px 12px; border-radius: 5px; color: white; text-shadow: 0 0 5px black; transition: 0.3s; font-weight: bold; }
+    nav ul li:hover { color: #e50914; }
+    .nav-search { margin-left: auto; }
+    .nav-search input { padding: 10px 15px; border-radius: 25px; width: 400px; border: none; outline: none; font-size: 15px; }
+    .banner-nav-wrapper { position: relative; width: 100%; height: 550px; overflow: hidden; }
+    .banner { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .slide { position: absolute; width: 100%; height: 100%; background-size: cover; background-position: center center; opacity: 0; transition: opacity 1s ease-in-out; }
+    .slide.active { opacity: 1; }
+    .slide::after { content: ""; position: absolute; width: 100%; height: 100%; bottom: 0; left: 0; background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.8)); }
+    .banner-title { position: absolute; bottom: 40px; left: 40px; font-size: 70px; font-weight: bold; color: white; text-shadow: 0 0 20px black; z-index: 20; letter-spacing: 3px; }
+    .movie-row { display: flex; gap: 20px; overflow-x: auto; padding: 20px; scroll-behavior: smooth; }
+    .movie-card { background: #1b1b1b; padding: 15px; border-radius: 10px; transition: 0.25s; min-width: 250px; }
+    .movie-card:hover { transform: scale(1.05); }
+    .movie-card img { width: 100%; height: 350px; object-fit: cover; border-radius: 10px; cursor: pointer; }
+    .movie-title { margin: 10px 0; font-size: 18px; }
+    .download-btn, .fav-btn { width: 100%; padding: 10px; border: none; border-radius: 5px; color: white; cursor: pointer; margin-top: 8px; font-size: 15px; transition: 0.3s; }
+    .download-btn { background: #e50914; }
+    .download-btn:hover { background: #b0080f; }
+    .fav-btn { background: #444; }
+    .fav-btn:hover { background: #666; }
+    .popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 350px; background: #222; padding: 20px; border-radius: 15px; display: none; text-align: center; z-index: 3000; }
+    .popup img { width: 100%; border-radius: 10px; }
+    .movie-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; padding: 20px; }
+    footer { background: #1c1c1c; padding: 20px; text-align: center; margin-top: 30px; }
+    #searchResultsContainer {
+        display: none;
+        flex-direction: column;
+        background: #222;
+        border-radius: 10px;
+        margin: 20px auto 0 auto;
+        max-width: 1200px;
+        z-index: 100;
+        position: relative;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+        padding: 0;
+    }
+    .search-results-heading {
+        color: #e50914;
+        font-size: 28px;
+        font-weight: bold;
+        margin: 24px 0 10px 24px;
+        letter-spacing: 1px;
+    }
+    .search-results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 24px;
+        padding: 24px;
+        justify-items: center;
+    }
+    .search-results-grid .movie-card {
+        max-width: 240px;
+        width: 100%;
+        box-sizing: border-box;
+        background: #181818;
+        border: 1px solid #232323;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+        transition: transform 0.2s, box-shadow 0.2s;
+        padding: 16px 12px 18px 12px;
+        margin-bottom: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .search-results-grid .movie-card:hover {
+        transform: translateY(-6px) scale(1.04);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.28);
+        border-color: #e50914;
+    }
+    .search-results-grid .movie-card img {
+        height: 300px;
+        object-fit: cover;
+        width: 100%;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .search-results-grid .movie-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #fff;
+        margin: 8px 0 10px 0;
+        text-align: center;
+        letter-spacing: 0.5px;
+    }
+    .search-results-grid .download-btn, .search-results-grid .fav-btn {
+        width: 100%;
+        padding: 8px;
+        border-radius: 6px;
+        font-size: 15px;
+        margin-top: 6px;
+        font-weight: 500;
+    }
+</style>
+</head>
+
+<body>
+<div class="banner-nav-wrapper">
+    <nav>
+        <h1 onclick="scrollToTop()">MMR Movies</h1>
+        <ul>
+            <li onclick="scrollToTop()">Home</li>
+            <li onclick="scrollToSection('popular')">Popular</li>
+            <li onclick="scrollToSection('tamil')">Tamil</li>
+            <li onclick="scrollToSection('holly')">Hollywood</li>
+            <li onclick="scrollToSection('fav')">Favorites</li>
+        </ul>
+        <div class="nav-search">
+            <input type="text" id="searchInput" placeholder="Search movies...">
+
+        </div>
+    </nav>
+
+    <div id="searchResultsContainer" style="display:none;"></div>
+
+    <div class="banner" id="bannerSlides">
+        <div class="slide active" style="background-image:url('{{ url_for('static', filename='images/ss (10).jpg') }}')"></div>
+        <div class="slide" style="background-image:url('{{ url_for('static', filename='images/ss (2).jpg') }}')"></div>
+        <div class="slide" style="background-image:url('{{ url_for('static', filename='images/ss (3).jpg') }}')"></div>
+        <div class="slide" style="background-image:url('{{ url_for('static', filename='images/ss (111).jpg') }}')"></div>
+        <div class="slide" style="background-image:url('{{ url_for('static', filename='images/ss (12).jpg') }}')"></div>
+        <div class="slide" style="background-image:url('{{ url_for('static', filename='images/ss.jpg') }}')"></div>
+    </div>
+
+    <div class="banner-title"></div>
+</div>
+
+<div id="movieContainer"></div>
+
+<h2 id="fav" style="margin-left:20px; margin-top:40px;">❤️ Your Favorite Movies</h2>
+<div id="favoriteContainer"></div>
+
+<div class="popup" id="moviePopup">
+    <img id="popupImg">
+    <h2 id="popupTitle"></h2>
+    <button class="download-btn" onclick="closePopup()">Close</button>
+</div>
+
+<footer>© 2025 MMR Movies — Interactive Movie Website</footer>
+
+<script>
+let slides = document.querySelectorAll(".slide");
+let currentIndex = 0;
+setInterval(() => {
+    slides[currentIndex].classList.remove("active");
+    currentIndex = (currentIndex + 1) % slides.length;
+    slides[currentIndex].classList.add("active");
+}, 4000);
+
+const popularMovies = {{ popular|tojson }};
+const newReleases = {{ new|tojson }};
+const tamilMovies = {{ tamil|tojson }};
+const hollywoodMovies = {{ holly|tojson }};
+
+function createRow(id, title, movies) {
+    const rowMovies = movies;
+    return `
+        <h2 id="${id}" style="margin-left:20px; margin-top:25px;">${title}</h2>
+        <div class="movie-row" id="row-${id}">
+            ${rowMovies.map(movie => `
+                <div class="movie-card">
+                    <img src="${'/static/' + movie.img}" onclick="openPopup('${movie.title}', '${'/static/' + movie.img}')">
+                    <h3 class="movie-title">${movie.title}</h3>
+                    <button class="download-btn" onclick="downloadMovie('${movie.title}')">Download</button>
+                    <button class="fav-btn" onclick="addToFavorites('${movie.title}', '${'/static/' + movie.img}')">+ Add to Favorites</button>
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+
+document.getElementById("movieContainer").innerHTML =
+    createRow("popular", "Popular Movies", popularMovies) +
+    createRow("new", "New Releases", newReleases) +
+    createRow("tamil", "Tamil Movies", tamilMovies) +
+    createRow("holly", "Hollywood Movies", hollywoodMovies);
+
+function openPopup(title, img) {
+    document.getElementById("popupTitle").textContent = title;
+    document.getElementById("popupImg").src = img;
+    document.getElementById("moviePopup").style.display = "block";
+}
+
+function closePopup() { document.getElementById("moviePopup").style.display = "none"; }
+function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: "smooth" }); }
+function scrollToTop() { window.scrollTo({ top: 0, behavior: "smooth" }); }
+function downloadMovie(title) { window.location.href = "/download/" + title; }
+
+/* FAVORITES */
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+function addToFavorites(title, img) {
+    if (!favorites.some(movie => movie.title === title)) {
+        favorites.push({ title, img });
+        localStorage.setItem("favorites", JSON.stringify(favorites));
+        loadFavorites();
+        alert("❤️ Added to Favorites: " + title);
+    }
+}
+function removeFavorite(title) {
+    favorites = favorites.filter(m => m.title !== title);
+    localStorage.setItem("favorites", JSON.stringify(favorites));
+    loadFavorites();
+}
+function loadFavorites() {
+    const favBox = document.getElementById("favoriteContainer");
+    if (favorites.length === 0) {
+        favBox.innerHTML = `<p style="color:#bbb; margin-left:20px;">No favorites yet.</p>`;
+        return;
+    }
+    favBox.innerHTML = `<div class="movie-grid">
+        ${favorites.map(movie => `
+            <div class="movie-card">
+                <img src="${movie.img}" onclick="openPopup('${movie.title}', '${movie.img}')">
+                <h3 class="movie-title">${movie.title}</h3>
+                <button class="download-btn" onclick="downloadMovie('${movie.title}')">Download</button>
+                <button class="fav-btn" onclick="removeFavorite('${movie.title}')">❌ Remove</button>
+            </div>
+        `).join('')}
+    </div>`;
+}
+loadFavorites();
+
+/* SEARCH FUNCTIONALITY: show results as you type */
+const allMovies = [...popularMovies, ...newReleases, ...tamilMovies, ...hollywoodMovies];
+const searchInput = document.getElementById("searchInput");
+const container = document.getElementById("searchResultsContainer");
+
+function showResults(query) {
+    if (!query) {
+        container.style.display = "none";
+        document.getElementById("movieContainer").style.display = "block";
+        document.getElementById("fav").style.display = "block";
+        document.getElementById("favoriteContainer").style.display = "block";
+        return;
+    }
+    const results = allMovies.filter(m => m.title.toLowerCase().includes(query.toLowerCase()));
+    container.style.display = "block";
+    document.getElementById("movieContainer").style.display = "none";
+    document.getElementById("fav").style.display = "none";
+    document.getElementById("favoriteContainer").style.display = "none";
+    
+    if (results.length > 0) {
+        container.innerHTML = `
+            <div style="position:absolute; top:80px; left:50%; transform:translateX(-50%); z-index:50;">
+                <div style="padding:15px; max-width:600px;">
+                    ${results.map(movie => `
+                        <div style="padding:15px 20px; margin:8px 0; cursor:pointer; color:#fff; font-size:20px; text-shadow:2px 2px 4px rgba(0,0,0,0.8); border-left:4px solid #e50914; background:rgba(0,0,0,0.7); border-radius:8px;" onclick="showFullMovie('${movie.title}', '${'/static/' + movie.img}')">
+                            ${movie.title}
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    } else {
+        container.innerHTML = `
+            <div style="position:absolute; top:80px; left:50%; transform:translateX(-50%); z-index:50;">
+                <div style="padding:10px; color:#aaa; font-size:16px; text-shadow:2px 2px 4px rgba(0,0,0,0.8);">No movies found</div>
+            </div>
+        `;
+    }
+}
+
+function showFullMovie(title, img) {
+    container.innerHTML = `
+        <div style="position:absolute; top:0; left:0; right:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(8px); z-index:50;">
+            <div class='search-results-heading'>Movie Details</div>
+            <div style="padding:20px; max-width:800px; margin:0 auto;">
+                <div style="display:flex; padding:20px; margin-bottom:20px;">
+                    <img src="${img}" style="width:200px; height:280px; object-fit:cover; border-radius:8px; margin-right:20px;">
+                    <div style="flex:1;">
+                        <h2 style="color:#fff; margin:0 0 16px 0; font-size:24px;">${title}</h2>
+                        <div style="color:#aaa; margin-bottom:20px; font-size:14px;">HD Quality • Full Movie</div>
+                        <div style="display:flex; gap:12px; margin-bottom:16px;">
+                            <button class="download-btn" style="padding:12px 24px; font-size:16px; background:#e50914; color:#fff; border:none; border-radius:6px; cursor:pointer;" onclick="downloadMovie('${title}')">Download Movie</button>
+                            <button class="fav-btn" style="padding:12px 24px; font-size:16px; background:#333; color:#fff; border:none; border-radius:6px; cursor:pointer;" onclick="addToFavorites('${title}', '${img}')">Add to Favorites</button>
+                        </div>
+                        <button style="padding:8px 16px; background:transparent; color:#aaa; border:1px solid #333; border-radius:4px; cursor:pointer;" onclick="searchInput.value=''; showResults('')">← Back to Search</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+searchInput.addEventListener("input", function() {
+    showResults(this.value);
+});
+
+
+</script>
+</body>
+</html>
